@@ -132,4 +132,176 @@ Request goes to Threadpool
 
 We Should Always Use a Code That is Non Blocking 
 
+
+
+More UnderStaning For server Side:
+
+
+Asynchronous Requests in Node Js Server
+
+When multiple Requests come to the server,
+They are Not Blocking each other
+
+e.g.
+We receive 1st Request
+We call fs.appendFile() to write it in log.txt
+The writing Operation goes to libuv and our server is Free
+Then another Request can also be Handled
+
+Once fs.appendFile() finishes,
+Its Callback will Run
+and response for that Request is Sent
+
+e.g.
+fs.appendFile("log.txt", log, (err, data) => {
+res.end("Hello From Server");
+});
+
+How the Server Handles it
+
+User sends a Request
+Node Server receives it
+Callback of http.createServer() starts
+Server creates the log
+fs.appendFile() sends the file operation to libuv
+The Server is Free and handles other Requests
+File operation completes
+Callback Runs
+res.end() sends the Response
+Request-Response cycle is completed
+A Request in Node Js is not tied to one Thread
+Node Js uses a Single Thread for the Event Loop
+Asynchronous Operations are passed to the Threadpool or System APIs
+
+Default ThreadPool size is 4
+So file related and other non-blocking Operations can Run in background
+
+If 100 Requests come,
+The Server may process all of them quickly
+But if an Operation is Time Taking
+Node will not stop the whole Server
+It will continue Processing other Requests in the meantime
+
+Two Types of Operations
+
+Synchronous
+
+fs.appendFileSync();
+
+It Blocks the Server
+No another Request is Handled until it finishes
+It should not be used in a Web Server
+
+Asynchronous
+
+fs.appendFile();
+
+It is Non Blocking
+Server continues working while the file operation finishes
+
+
 ]
+
+
+
+
+[
+
+HTTP Server in Node Js
+
+HTTP module is used to create a Web Server
+const http = require('http');
+
+We can Create a Server using http.createServer()
+
+const my_server = http.createServer((req, res) => {
+console.log("Request received");
+});
+
+The createServer() Takes a callback function with two parameters:
+
+req -> Request Object
+It is used to read the Request from the Client
+It can tell us:
+
+Request URL
+Request Method
+Headers
+IP address or any other request information
+
+e.g.
+req.url
+req.method
+req.headers
+
+res -> Response Object
+It is used to send response back to the Client
+res.end() is used to end the request and send the response
+
+e.g.
+res.end("Hello From Server");
+
+Logging the Request:
+
+const log = ${Date.now()} : New Request Received : ${req.url} : ${req.method} \n;
+
+Date.now() Gives the Current Time in Milliseconds
+It logs the URL and Method of every request
+
+e.g.
+Log Output:
+1760000000000 : New Request Received : /about : GET
+
+This Information is mainly used for
+
+Tracking Requests
+Checking Errors
+Getting User activity
+Debugging
+Security and Monitoring
+
+Appending the Log:
+
+fs.appendFile("log.txt", log, (err, data) => {
+res.end("Hello From Server");
+});
+
+appendFile() Keeps Appending new data in log.txt
+If the file does not exist then it creates a new log.txt file
+
+It works Asynchronously
+So the Server Sends the response after the log is written successfully or with error
+
+Node Js may also send the response inside the callback as a Non Blocking Operation
+
+WE should use Non Blocking methods in Servers for Better Performance
+
+Starting the Server:
+
+my_server.listen(8000, () => {
+console.log("Server is running on port 8000");
+});
+
+listen() is used to Start the Server on a Specific Port
+
+8000 is the Port number
+localhost:8000 is used to Open this Server in the Browser
+
+Everytime a user opens or requests localhost:8000
+The createServer() callback Runs
+Then the request is Logged
+After that the Response is sent back to the user
+
+Starting Server Through package.json:
+
+"scripts": {
+"start": "node index.js"
+}
+
+Now we can run the Server using
+npm start
+
+Package.json script makes it easier to run the Server without directly writing node index.js every time
+
+]
+
